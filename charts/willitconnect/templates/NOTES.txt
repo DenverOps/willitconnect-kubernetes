@@ -1,0 +1,22 @@
+willitconnect has been deployed as "{{ include "willitconnect.fullname" . }}" in namespace {{ .Release.Namespace }}.
+
+{{- if .Values.istio.virtualService.enabled }}
+
+It should become reachable through the "{{ .Values.istio.virtualService.gateway }}" Istio
+Gateway at:
+{{- range .Values.istio.virtualService.hosts }}
+  http://{{ . }}
+{{- end }}
+{{- else }}
+
+No Istio VirtualService was created (istio.virtualService.enabled=false).
+To reach the app, port-forward the service:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "willitconnect.fullname" . }} 8080:{{ .Values.service.port }}
+
+Then open http://localhost:8080
+{{- end }}
+
+Check rollout status with:
+
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/{{ include "willitconnect.fullname" . }}

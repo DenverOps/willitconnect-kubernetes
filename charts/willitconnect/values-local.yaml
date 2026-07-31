@@ -1,0 +1,11 @@
+# Example override for local testing (kind/minikube) on clusters that
+# don't have Istio installed. Use with:
+#   helm install willitconnect ./charts/willitconnect -f charts/willitconnect/values-local.yaml
+replicaCount: 1
+
+service:
+  type: NodePort
+
+istio:
+  virtualService:
+    enabled: false

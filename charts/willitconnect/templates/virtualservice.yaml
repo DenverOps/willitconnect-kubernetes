@@ -1,0 +1,25 @@
+{{- if .Values.istio.virtualService.enabled }}
+{{- if not .Values.istio.virtualService.gateway }}
+{{- fail "istio.virtualService.gateway must be set (e.g. \"istio-system/istio-ingressgateway\") when istio.virtualService.enabled is true" }}
+{{- end }}
+{{- if not .Values.istio.virtualService.hosts }}
+{{- fail "istio.virtualService.hosts must contain at least one hostname when istio.virtualService.enabled is true" }}
+{{- end }}
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: {{ include "willitconnect.fullname" . }}
+  labels:
+    {{- include "willitconnect.labels" . | nindent 4 }}
+spec:
+  hosts:
+    {{- toYaml .Values.istio.virtualService.hosts | nindent 4 }}
+  gateways:
+    - {{ .Values.istio.virtualService.gateway }}
+  http:
+    - route:
+        - destination:
+            host: {{ include "willitconnect.fullname" . }}
+            port:
+              number: {{ .Values.service.port }}
+{{- end }}

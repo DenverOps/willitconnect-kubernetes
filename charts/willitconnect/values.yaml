@@ -1,0 +1,67 @@
+replicaCount: 2
+
+image:
+  repository: willitconnect
+  tag: "1.0.13"
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+probes:
+  liveness:
+    path: /actuator/health/liveness
+    initialDelaySeconds: 20
+    periodSeconds: 10
+    failureThreshold: 3
+  readiness:
+    path: /actuator/health/readiness
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    failureThreshold: 3
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+
+# Istio VirtualService configuration. This chart does NOT create a
+# Gateway - it attaches to a Gateway that already exists in the cluster.
+istio:
+  virtualService:
+    enabled: true
+    # Name (and optionally namespace) of the existing Istio Gateway to
+    # attach to, e.g. "istio-system/istio-ingressgateway" or just
+    # "my-gateway" if it lives in this release's namespace.
+    gateway: ""
+    # Hostname(s) this VirtualService should match and route to
+    # willitconnect. Required when virtualService.enabled is true.
+    hosts: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

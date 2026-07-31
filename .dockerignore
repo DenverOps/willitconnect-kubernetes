@@ -1,0 +1,16 @@
+.git
+.gitignore
+.gradle
+.idea
+.vscode
+.cursor
+.tessl
+build
+node_modules
+*.iml
+*.log
+Dockerfile
+.dockerignore
+charts
+README.md
+LICENSE
